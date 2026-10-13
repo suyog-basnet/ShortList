@@ -44,7 +44,11 @@ cd frontend && npm install && cp .env.example .env && npm run dev     # http://l
 
 Without `GEMINI_API_KEY` everything except the AI features works; AI endpoints return `503` with a clear message and
 `GET /health` reports `aiProvider: not_configured`. Check `GEMINI_MODEL` against Google's current model list — model
-names change over time.
+names change over time (older ones return 404 "no longer available").
+
+AI tuning (all optional, in `backend/.env`): `GEMINI_THINKING_LEVEL` (default `low`; set empty for models without thinking config),
+`GEMINI_FALLBACK_MODEL` (used when the primary is overloaded), `GEMINI_TIMEOUT_MS` (per attempt, 40s) and
+`GEMINI_TOTAL_TIMEOUT_MS` (whole call incl. retries, 80s).
 
 ## Tests
 
@@ -53,6 +57,7 @@ names change over time.
 | Backend unit tests | `cd backend && npm test` | text cleaning, prompt fencing, schema validation, JSON retry, PDF retry, env validation |
 | Backend end-to-end | `cd backend && python3 test/make-fixtures.py /tmp/fixtures && npm run build && npm run test:smoke` | needs Postgres running; boots the API against a **fake Gemini server** (`test/fake-gemini.mjs`) and exercises ~75 checks: auth/refresh rotation, uploads, OCR, every feature, tenant isolation, retries, rate limiting. No API key or cost. |
 | Browser end-to-end | `cd frontend && python3 e2e/ui_flow.py` | Playwright + Chromium; drives the real UI against a running API |
+| Slow-AI regression | `python3 e2e/slow_analysis.py` | Needs the fake Gemini running; makes it answer in ~4s and checks report pages show a "working" state instead of crashing |
 | Type/lint/build | `npm run build`, `npm run lint` in each app | |
 
 ## How it works

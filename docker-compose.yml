@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
       POSTGRES_DB: ${DATABASE_NAME:-ai_resume_analyzer}
     ports:
-      - "${POSTGRES_PORT:-5433}:5432"
+      - '127.0.0.1:5433:5432' # local access only
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -42,13 +42,15 @@ services:
       JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      GEMINI_THINKING_LEVEL: ${GEMINI_THINKING_LEVEL-low}
+      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-}
       STORAGE_DRIVER: local
       STORAGE_LOCAL_PATH: /app/uploads
       MAX_UPLOAD_SIZE_MB: 5
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173,http://localhost:8080}
       ENABLE_SWAGGER: ${ENABLE_SWAGGER:-false}
     ports:
-      - "${POSTGRES_PORT:-5433}:5432"
+      - '127.0.0.1:3000:3000' # direct API access for local debugging only
     volumes:
       - backend_uploads:/app/uploads
     healthcheck:

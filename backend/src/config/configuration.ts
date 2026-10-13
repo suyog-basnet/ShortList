@@ -44,8 +44,15 @@ export default () => {
       apiKey: process.env.GEMINI_API_KEY,
       model: process.env.GEMINI_MODEL ?? 'gemini-3.8-flash',
       baseUrl: process.env.GEMINI_API_BASE_URL ?? 'https://generativelanguage.googleapis.com/v1beta',
-      timeoutMs: int(process.env.GEMINI_TIMEOUT_MS, 60_000),
+      // Per-attempt timeout, and a hard cap on the whole call including retries/backoff.
+      timeoutMs: int(process.env.GEMINI_TIMEOUT_MS, 40_000),
+      totalTimeoutMs: int(process.env.GEMINI_TOTAL_TIMEOUT_MS, 80_000),
       maxRetries: int(process.env.GEMINI_MAX_RETRIES, 3),
+      // Gemini 3.x models "think" before answering, which is slow for structured extraction.
+      // low | medium | high; leave empty to send no thinking config (needed for older models).
+      thinkingLevel: process.env.GEMINI_THINKING_LEVEL ?? 'low',
+      // Optional model to switch to when the primary fails/overloads (e.g. gemini-3.7-flash).
+      fallbackModel: process.env.GEMINI_FALLBACK_MODEL ?? '',
     },
     storage: {
       driver: process.env.STORAGE_DRIVER ?? 'local',

@@ -6,7 +6,7 @@ import type { AuthSession } from '../types';
 const baseURL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000/api/v1';
 
 /** Axios instance for the NestJS API. All responses use the { success, data } envelope. */
-export const http = axios.create({ baseURL, timeout: 60_000 });
+export const http = axios.create({ baseURL, timeout: 100_000 });
 
 http.interceptors.request.use((config) => {
   const token = useAuthStore.getState().accessToken;
