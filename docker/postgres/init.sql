@@ -1,0 +1,3 @@
+-- Placeholder init script. TypeORM's `synchronize` (dev only, see app.module.ts)
+-- creates tables automatically for now. Replace with real migrations
+-- (see backend/src/database/migrations) before running in production.
